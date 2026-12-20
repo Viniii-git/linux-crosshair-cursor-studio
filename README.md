@@ -1,85 +1,56 @@
 # Linux Crosshair & Cursor Studio
 
-Aplicativo Linux para personalização de mira e ponteiro do mouse, com foco inicial em **Arch Linux + KDE Plasma**, suporte a overlays externos e uma arquitetura preparada para X11 e Wayland.
+Aplicativo Linux em Rust para personalização de mira e ponteiro do mouse, com foco inicial em Arch Linux + KDE Plasma.
 
-> **Status:** especificação e planejamento inicial. O código funcional ainda será implementado. Este repositório não promete recursos que dependem de APIs ou limitações específicas do compositor.
+> **Status:** MVP funcional compilado. A interface, o editor de mira, o preview, a persistência e a importação de ponteiro já estão implementados. O overlay externo, hotkeys globais e integração completa com cada compositor continuam em desenvolvimento.
 
-## Objetivo
+## O que já funciona
 
-Criar uma alternativa independente, moderna e leve para configurar uma mira (crosshair) e um ponteiro visual personalizado sem modificar arquivos de jogos, injetar código em processos ou interferir no tráfego de rede.
+- Interface gráfica em Rust com egui.
+- Modo Window Center no preview.
+- Modo Follow Mouse no preview.
+- Ativar/desativar a mira.
+- Cor, espessura, comprimento, espaçamento, transparência, ponto central e contorno.
+- Importação de PNG, SVG, WebP, JPG e JPEG.
+- Escala do ponteiro.
+- Salvamento da configuração em diretório padrão do sistema.
+- Criação de presets durante a sessão.
+- Detecção de X11/Wayland e ambiente desktop.
+- Matriz de capacidades e avisos de limitação do compositor.
 
-## Prioridades
+## Compilar e executar
 
-1. KDE Plasma no Arch Linux.
-2. Modo **Follow Mouse** com baixa latência.
-3. Ativação e desativação por M5.
-4. Configuração de qualquer tecla ou botão adicional.
-5. Importação de imagens PNG transparentes.
-6. Editor visual de hotspot.
-7. Mira e ponteiro funcionando simultaneamente.
+```bash
+cargo run --release
+```
 
-## Escopo planejado
+O binário compilado fica em `target/release/linux-crosshair-cursor-studio`.
 
-- Mira fixa no centro da tela (**Window Center**).
-- Mira que acompanha o cursor (**Follow Mouse**).
-- Editor visual de cor, transparência, espessura, tamanho, espaçamento, contorno, sombra, ponto central, rotação e escala.
-- Hotkeys configuráveis, incluindo botões adicionais do mouse e modos Toggle/Hold.
-- Biblioteca de presets para mira, ponteiro, hotkeys e combinações completas.
-- Importação de PNG, SVG e WebP, priorizando PNG transparente.
-- Editor visual de hotspot e ajustes de escala, rotação, transparência, contorno e sombra.
-- Preview unificado em tempo real.
-- Interface escura, responsiva e modular.
-- Instalador para Arch Linux com PKGBUILD, atalho de aplicativo, ícone e desinstalação.
+## Limitações atuais
 
-## Compatibilidade
+O MVP ainda não captura o cursor global fora da janela, não registra M5 globalmente e não cria um overlay click-through definitivo sobre outros processos. Essas funções dependem de backends específicos para X11 e Wayland. Em Wayland, captura global, ocultação nativa do cursor e overlays são limitados pelo compositor e pelas permissões disponíveis.
 
-| Ambiente | Prioridade | Observação |
-| --- | ---: | --- |
-| Arch Linux + KDE Plasma Wayland | Alta | Implementação principal planejada |
-| Arch Linux + KDE Plasma X11 | Alta | Backend específico para X11 |
-| GNOME Wayland | Média | Sujeito às APIs e permissões do compositor |
-| GNOME X11 | Média | Backend específico para X11 |
-| Outros ambientes Linux | Baixa | Suporte quando tecnicamente viável |
+O aplicativo informa o ambiente detectado para evitar prometer recursos incompatíveis. O próximo backend prioritário é KDE Plasma X11, seguido por uma integração Wayland baseada nas APIs permitidas pelo compositor.
 
-Wayland impõe limitações importantes para captura global de entrada, ocultação do cursor e janelas overlay. O aplicativo deverá detectar o ambiente e informar claramente quando uma função não puder ser oferecida, apresentando uma alternativa técnica quando possível.
+## Arquitetura
 
-## Arquitetura proposta
+- `src/main.rs`: interface, estado, editor, preview e persistência.
+- `src/platform.rs`: detecção de sessão e capacidades X11/Wayland.
+- `Cargo.toml`: dependências e perfil de release.
 
-- **Núcleo em Rust:** modelos de configuração, persistência, presets, detecção de ambiente e coordenação dos backends.
-- **Renderização vetorial:** mira e efeitos com posicionamento preciso e suporte a múltiplos monitores.
-- **Backends de plataforma:** módulos separados para X11 e Wayland, com capacidades declaradas por ambiente.
-- **Camada de entrada:** hotkeys e botões adicionais, respeitando as permissões disponíveis.
-- **Biblioteca de assets:** importação, miniaturas, favoritos, categorias e metadados de hotspot.
-- **Interface gráfica:** dashboard, editores, biblioteca, presets, hotkeys, configurações e sobre.
+## Prioridades seguintes
 
-Detalhes estão em [`docs/technical-architecture.md`](docs/technical-architecture.md), e o escopo completo está em [`docs/product-specification.md`](docs/product-specification.md).
-
-## Repositório de referência
-
-A ideia foi inspirada pelo projeto [`mmlo/gnome-sober-crosshair`](https://github.com/mmlo/gnome-sober-crosshair). A implementação deste repositório deverá ser independente e respeitar integralmente a licença e os direitos do projeto de referência. Nenhum código foi copiado nesta etapa.
-
-## Desenvolvimento
-
-O código de aplicação ainda será iniciado. Quando a implementação começar, os comandos de build, teste e lint serão documentados aqui e no guia técnico.
-
-Objetivos de qualidade:
-
-- Não entregar botões decorativos ou funcionalidades simuladas.
-- Testar Window Center, Follow Mouse, M5, hotkeys, importação de PNG, transparência, hotspot e múltiplos monitores.
-- Validar KDE Plasma Wayland e KDE Plasma X11 prioritariamente.
-- Manter baixo consumo de CPU/RAM e baixa latência.
-- Documentar limitações específicas de cada ambiente gráfico.
+1. Overlay externo real com click-through.
+2. Follow Mouse global no backend X11.
+3. Hotkey M5 e botões adicionais.
+4. Biblioteca visual de ponteiros com preview real e hotspot.
+5. Presets persistentes e importação/exportação.
+6. PKGBUILD e testes em KDE Plasma Wayland/X11.
 
 ## Segurança e limites
 
-O projeto não deve:
+O projeto não modifica arquivos de jogos, não injeta código em processos e não interfere no tráfego de rede. A implementação deve informar claramente quando uma capacidade não estiver disponível no ambiente gráfico.
 
-- alterar arquivos do Roblox, Sober ou outros jogos;
-- injetar código em processos de jogos;
-- interferir no tráfego de rede;
-- ocultar o cursor original quando isso não puder ser feito corretamente;
-- prometer compatibilidade que o compositor ou o protocolo não oferece.
+## Referência
 
-## Licença
-
-A licença do aplicativo será definida antes da primeira versão pública do código. Enquanto este repositório estiver em fase de planejamento, consulte o histórico e os documentos para distinguir especificação de implementação.
+A ideia foi inspirada pelo projeto [`mmlo/gnome-sober-crosshair`](https://github.com/mmlo/gnome-sober-crosshair). Nenhum código foi copiado nesta etapa; a implementação é independente e deverá respeitar a licença do projeto de referência.
