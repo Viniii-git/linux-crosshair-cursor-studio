@@ -28,6 +28,38 @@ cargo run --release
 
 O binário compilado fica em `target/release/linux-crosshair-cursor-studio`.
 
+## Instalação no Arch Linux
+
+Com `base-devel`, `git` e `rust` instalados, clone o projeto e instale pelo
+`PKGBUILD`:
+
+```bash
+sudo pacman -S --needed base-devel git rust gtk3 libx11
+git clone https://github.com/Viniii-git/linux-crosshair-cursor-studio.git
+cd linux-crosshair-cursor-studio
+makepkg -si
+```
+
+Depois, abra **Linux Crosshair & Cursor Studio** pelo menu de aplicativos ou
+execute:
+
+```bash
+linux-crosshair-cursor-studio
+```
+
+Para usar o botão M5 em uma sessão X11, o padrão é o botão `9`. Se o mouse
+estiver usando outra numeração:
+
+```bash
+CROSSHAIR_M5_BUTTON=8 linux-crosshair-cursor-studio
+```
+
+Para remover o pacote:
+
+```bash
+sudo pacman -R linux-crosshair-cursor-studio-git
+```
+
 ## Limitações atuais
 
 O overlay usa uma janela nativa transparente, sem decoração, sempre no topo e com eventos do mouse atravessando a janela. Isso permite desenhar sobre o Roblox executado pelo Sober sem modificar arquivos do jogo, injetar código ou interferir na rede.
@@ -46,9 +78,9 @@ O aplicativo informa o ambiente detectado para evitar prometer recursos incompat
 
 1. Follow Mouse global e acompanhamento da janela Sober no backend X11.
 2. Configuração de botões adicionais e hotkeys.
-4. Biblioteca visual de ponteiros com preview real e hotspot.
-5. Presets persistentes e importação/exportação.
-6. PKGBUILD e testes em KDE Plasma Wayland/X11.
+3. Biblioteca visual de ponteiros com preview real e hotspot.
+4. Presets persistentes e importação/exportação.
+5. Testes em KDE Plasma Wayland/X11.
 
 ## Segurança e limites
 
