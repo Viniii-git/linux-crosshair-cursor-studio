@@ -2,7 +2,7 @@
 
 Aplicativo Linux em Rust para personalização de mira e ponteiro do mouse, com foco inicial em Arch Linux + KDE Plasma.
 
-> **Status:** MVP funcional compilado. A interface, o editor de mira, o preview, a persistência e a importação de ponteiro já estão implementados. O overlay externo, hotkeys globais e integração completa com cada compositor continuam em desenvolvimento.
+> **Status:** MVP funcional compilado com overlay transparente fullscreen, sempre no topo e click-through para uso sobre jogos como Roblox/Sober em ambientes compatíveis.
 
 ## O que já funciona
 
@@ -17,6 +17,7 @@ Aplicativo Linux em Rust para personalização de mira e ponteiro do mouse, com 
 - Criação de presets durante a sessão.
 - Detecção de X11/Wayland e ambiente desktop.
 - Matriz de capacidades e avisos de limitação do compositor.
+- Overlay transparente para desenhar a mira sobre a tela, ativado pelo botão `Overlay Roblox`.
 
 ## Compilar e executar
 
@@ -28,7 +29,9 @@ O binário compilado fica em `target/release/linux-crosshair-cursor-studio`.
 
 ## Limitações atuais
 
-O MVP ainda não captura o cursor global fora da janela, não registra M5 globalmente e não cria um overlay click-through definitivo sobre outros processos. Essas funções dependem de backends específicos para X11 e Wayland. Em Wayland, captura global, ocultação nativa do cursor e overlays são limitados pelo compositor e pelas permissões disponíveis.
+O overlay usa uma janela nativa transparente, sem decoração, sempre no topo e com eventos do mouse atravessando a janela. Isso permite desenhar sobre o Roblox executado pelo Sober sem modificar arquivos do jogo, injetar código ou interferir na rede.
+
+O modo `Window Center` desenha a mira no centro da tela. O MVP ainda não captura o cursor global fora da janela, não registra M5 globalmente e não acompanha automaticamente a janela do Sober. Em Wayland, o compositor pode bloquear fullscreen transparente, always-on-top ou mouse passthrough; nesses casos, use uma sessão X11 ou execute o jogo via XWayland quando disponível.
 
 O aplicativo informa o ambiente detectado para evitar prometer recursos incompatíveis. O próximo backend prioritário é KDE Plasma X11, seguido por uma integração Wayland baseada nas APIs permitidas pelo compositor.
 
@@ -40,9 +43,8 @@ O aplicativo informa o ambiente detectado para evitar prometer recursos incompat
 
 ## Prioridades seguintes
 
-1. Overlay externo real com click-through.
-2. Follow Mouse global no backend X11.
-3. Hotkey M5 e botões adicionais.
+1. Follow Mouse global e acompanhamento da janela Sober no backend X11.
+2. Hotkey M5 e botões adicionais.
 4. Biblioteca visual de ponteiros com preview real e hotspot.
 5. Presets persistentes e importação/exportação.
 6. PKGBUILD e testes em KDE Plasma Wayland/X11.
