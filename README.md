@@ -18,6 +18,7 @@ Aplicativo Linux em Rust para personalização de mira e ponteiro do mouse, com 
 - Detecção de X11/Wayland e ambiente desktop.
 - Matriz de capacidades e avisos de limitação do compositor.
 - Overlay transparente para desenhar a mira sobre a tela, ativado pelo botão `Overlay Roblox`.
+- Botão M5 global para alternar o overlay em sessões X11.
 
 ## Compilar e executar
 
@@ -31,7 +32,7 @@ O binário compilado fica em `target/release/linux-crosshair-cursor-studio`.
 
 O overlay usa uma janela nativa transparente, sem decoração, sempre no topo e com eventos do mouse atravessando a janela. Isso permite desenhar sobre o Roblox executado pelo Sober sem modificar arquivos do jogo, injetar código ou interferir na rede.
 
-O modo `Window Center` desenha a mira no centro da tela. O MVP ainda não captura o cursor global fora da janela, não registra M5 globalmente e não acompanha automaticamente a janela do Sober. Em Wayland, o compositor pode bloquear fullscreen transparente, always-on-top ou mouse passthrough; nesses casos, use uma sessão X11 ou execute o jogo via XWayland quando disponível.
+O modo `Window Center` desenha a mira no centro da tela. Em X11, o app registra o botão lateral M5 globalmente e alterna o overlay mesmo quando o Sober está em foco. A numeração padrão é o botão X11 `9`; se o mouse estiver mapeado de outra forma, use `CROSSHAIR_M5_BUTTON=8` (ou outro número) ao iniciar o app. Em Wayland, o compositor não permite essa captura global direta; use uma sessão X11 ou execute o jogo via XWayland quando disponível.
 
 O aplicativo informa o ambiente detectado para evitar prometer recursos incompatíveis. O próximo backend prioritário é KDE Plasma X11, seguido por uma integração Wayland baseada nas APIs permitidas pelo compositor.
 
@@ -44,7 +45,7 @@ O aplicativo informa o ambiente detectado para evitar prometer recursos incompat
 ## Prioridades seguintes
 
 1. Follow Mouse global e acompanhamento da janela Sober no backend X11.
-2. Hotkey M5 e botões adicionais.
+2. Configuração de botões adicionais e hotkeys.
 4. Biblioteca visual de ponteiros com preview real e hotspot.
 5. Presets persistentes e importação/exportação.
 6. PKGBUILD e testes em KDE Plasma Wayland/X11.
