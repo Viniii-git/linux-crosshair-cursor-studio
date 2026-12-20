@@ -1,10 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod platform;
+mod input;
 
 use eframe::egui::{self, Color32, Pos2, Sense, Stroke, Vec2, ViewportBuilder, ViewportId};
 use serde::{Deserialize, Serialize};
-use std::{fs, path::PathBuf};
+use std::{fs, path::PathBuf, sync::mpsc::{self, Receiver}};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 enum CrosshairMode {
@@ -62,12 +63,16 @@ struct StudioApp {
     preview_cursor: Pos2,
     message: String,
     platform: platform::PlatformInfo,
+    m5_events: Receiver<()>,
 }
 
 impl StudioApp {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         egui_extras::install_image_loaders(&cc.egui_ctx);
-        let mut app = Self { config: load_config(), saved_presets: vec!["Default".into()], selected_preset: 0, preview_cursor: Pos2::ZERO, message: "Pronto".into(), platform: platform::PlatformInfo::detect() };
+        let platform = platform::PlatformInfo::detect();
+        let (m5_tx, m5_events) = mpsc::channel();
+        input::start_m5_listener(platform.session == "x11", m5_tx);
+        let mut app = Self { config: load_config(), saved_presets: vec!["Default".into()], selected_preset: 0, preview_cursor: Pos2::ZERO, message: "Pronto".into(), platform, m5_events };
         app.preview_cursor = Pos2::new(310.0, 180.0);
         app
     }
@@ -176,6 +181,10 @@ impl StudioApp {
 impl eframe::App for StudioApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         ctx.request_repaint();
+        while self.m5_events.try_recv().is_ok() {
+            self.config.overlay_enabled = !self.config.overlay_enabled;
+            self.message = if self.config.overlay_enabled { "M5: overlay ativado".into() } else { "M5: overlay desativado".into() };
+        }
         egui::TopBottomPanel::top("top").show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.heading("Linux Crosshair & Cursor Studio");
