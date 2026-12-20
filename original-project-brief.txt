@@ -1,0 +1,303 @@
+PROJETO: LINUX CROSSHAIR & CURSOR STUDIO
+
+Quero desenvolver um aplicativo Linux completo para personalização de mira e ponteiro do mouse, inspirado no projeto:
+
+Repositório original de referência:
+https://github.com/mmlo/gnome-sober-crosshair
+
+O objetivo é criar uma alternativa independente, moderna, leve e com muito mais funcionalidades, especialmente para KDE Plasma no Arch Linux.
+
+O aplicativo deve funcionar como um overlay externo, sem modificar arquivos dos jogos ou injetar código nos processos.
+
+1. COMPATIBILIDADE
+
+Prioridades:
+
+- Arch Linux.
+- KDE Plasma Wayland.
+- KDE Plasma X11.
+- GNOME Wayland.
+- GNOME X11.
+- Outros ambientes Linux quando tecnicamente possível.
+
+Detectar automaticamente o ambiente gráfico e selecionar a implementação adequada.
+
+Não prometer recursos incompatíveis com as limitações do Wayland ou do compositor.
+
+2. SISTEMA DE MIRA (CROSSHAIR)
+
+Implementar dois modos principais:
+
+Window Center
+
+- Mira fixa no centro da tela.
+- Ajuste horizontal e vertical.
+- Ajuste de posição.
+- Ideal para jogos com Shift Lock.
+
+Follow Mouse
+
+- Mira acompanha o cursor em tempo real.
+- Movimento suave.
+- Baixa latência.
+- Ajuste de deslocamento.
+- Opção de ativar e desativar independentemente.
+
+3. SISTEMA DE ATALHOS
+
+Criar um gerenciador completo de hotkeys.
+
+Configuração padrão:
+
+- M5: ligar/desligar a mira.
+- Permitir trocar M5 por qualquer tecla.
+- Suporte a botões adicionais do mouse.
+- Captura automática da tecla pressionada.
+- Modo Toggle.
+- Modo Hold.
+- Atalho para alternar entre Window Center e Follow Mouse.
+- Atalho independente para ativar/desativar o ponteiro personalizado.
+
+Todos os atalhos devem ser configuráveis pela interface.
+
+4. EDITOR DE MIRA
+
+Permitir personalizar:
+
+- Cor.
+- Transparência.
+- Espessura.
+- Comprimento das linhas.
+- Espaçamento central.
+- Formato.
+- Tamanho.
+- Contorno.
+- Sombra.
+- Ponto central.
+- Rotação.
+- Escala.
+
+Criar biblioteca de presets, permitindo salvar, editar, duplicar e excluir configurações.
+
+5. SISTEMA DE TROCA DE PONTEIRO (CUSTOM CURSOR)
+
+Esta é uma funcionalidade essencial do projeto.
+
+Quero um sistema para substituir visualmente o ponteiro do mouse por imagens personalizadas.
+
+Importação de imagens
+
+Permitir importar imagens diretamente do computador.
+
+Formatos desejados:
+
+- PNG.
+- PNG com transparência.
+- SVG.
+- WebP.
+
+Priorizar PNG transparente.
+
+Biblioteca de ponteiros
+
+Criar uma biblioteca visual com:
+
+- Miniaturas das imagens.
+- Nome do ponteiro.
+- Visualização ampliada.
+- Botão para aplicar.
+- Botão para remover.
+- Favoritos.
+- Categorias.
+- Presets.
+
+Permitir importar quantas imagens o usuário desejar.
+
+Personalização do ponteiro
+
+Oferecer controles para:
+
+- Tamanho.
+- Escala.
+- Transparência.
+- Rotação.
+- Posição do ponto de referência (hotspot).
+- Ajuste horizontal e vertical.
+- Contorno.
+- Sombra.
+
+Hotspot
+
+Implementar um editor de hotspot.
+
+O hotspot representa o ponto exato da imagem que corresponde à posição real do mouse.
+
+Permitir que o usuário escolha esse ponto visualmente, clicando na imagem.
+
+Ponteiros diferentes
+
+Permitir criar configurações diferentes para:
+
+- Ponteiro normal.
+- Ponteiro de clique.
+- Ponteiro de carregamento.
+- Ponteiro de seleção.
+- Ponteiro personalizado para jogos.
+
+Quando a substituição nativa do cursor não for possível, utilizar um overlay visual independente, respeitando as limitações do ambiente gráfico.
+
+O ponteiro original deve poder ser ocultado apenas quando a implementação conseguir fazer isso corretamente.
+
+6. EDITOR VISUAL UNIFICADO
+
+Criar uma área de visualização em tempo real.
+
+O usuário deve conseguir visualizar simultaneamente:
+
+- Mira personalizada.
+- Ponteiro personalizado.
+- Tamanho e posição.
+- Cores.
+- Transparência.
+- Efeitos.
+
+Permitir testar as configurações antes de aplicá-las.
+
+7. INTERFACE GRÁFICA
+
+Criar uma interface moderna e profissional.
+
+Estilo visual:
+
+- Tema escuro.
+- Design minimalista.
+- Elementos arredondados.
+- Animações suaves.
+- Ícones modernos.
+- Interface responsiva.
+
+Páginas
+
+1. Dashboard.
+2. Crosshair Editor.
+3. Cursor Studio.
+4. Biblioteca de imagens.
+5. Gerenciador de presets.
+6. Hotkeys.
+7. Configurações.
+8. Sobre o aplicativo.
+
+Dashboard
+
+Exibir:
+
+- Estado da mira.
+- Estado do ponteiro personalizado.
+- Modo atual.
+- Atalhos configurados.
+- Último preset utilizado.
+- Botões de ativação e desativação.
+
+8. SISTEMA DE PRESETS
+
+Permitir salvar combinações completas de:
+
+- Mira.
+- Ponteiro.
+- Hotkeys.
+- Tamanho.
+- Cores.
+- Transparência.
+- Modo de funcionamento.
+
+Permitir exportar e importar presets.
+
+9. REQUISITOS TÉCNICOS
+
+Priorizar:
+
+- Rust para o núcleo.
+- Interface gráfica moderna e leve.
+- Renderização vetorial.
+- Suporte a imagens PNG transparentes.
+- Baixo consumo de RAM e CPU.
+- Persistência das configurações.
+- Múltiplos monitores.
+- Alta precisão de posicionamento.
+- Baixa latência.
+- Código modular.
+
+Não modificar arquivos do Roblox, Sober ou outros jogos.
+
+Não injetar código nos processos dos jogos.
+
+Não interferir no tráfego de rede.
+
+O overlay deve permitir cliques através dele e não bloquear a interação com o jogo.
+
+Investigar as APIs adequadas para X11 e Wayland, implementando soluções específicas para cada ambiente.
+
+10. INSTALAÇÃO
+
+Criar um sistema de instalação simplificado para Arch Linux.
+
+Entregar:
+
+- PKGBUILD.
+- Script de instalação.
+- Dependências documentadas.
+- Atalho no menu de aplicativos.
+- Ícone próprio.
+- Desinstalador.
+- Instruções de compilação.
+
+11. QUALIDADE E TESTES
+
+O aplicativo deve ser realmente funcional.
+
+Testar:
+
+- Follow Mouse.
+- Window Center.
+- Ativação por M5.
+- Atalhos personalizados.
+- Importação de PNG.
+- Transparência.
+- Hotspot.
+- Troca de ponteiros.
+- Múltiplos monitores.
+- KDE Plasma Wayland.
+- KDE Plasma X11.
+
+Não entregar botões decorativos ou funcionalidades simuladas.
+
+Se alguma funcionalidade não puder ser implementada em determinado ambiente, informar claramente e oferecer uma alternativa técnica.
+
+12. ENTREGA FINAL
+
+Entregar:
+
+1. Projeto completo.
+2. Código-fonte organizado.
+3. Aplicativo funcional.
+4. Instalador para Arch Linux.
+5. README em português.
+6. Documentação técnica.
+7. Sistema de presets.
+8. Interface gráfica completa.
+9. Testes dos recursos.
+10. Instruções para futuras atualizações.
+
+PRIORIDADES ABSOLUTAS:
+
+1. KDE Plasma no Arch Linux.
+2. Follow Mouse.
+3. M5 para ligar e desligar.
+4. Configuração de qualquer tecla ou botão.
+5. Importação de imagens PNG para personalizar o ponteiro.
+6. Editor de hotspot.
+7. Mira e ponteiro funcionando simultaneamente.
+
+Desenvolva uma arquitetura própria, usando o repositório de referência como inspiração e respeitando sua licença.
+
+Não pare na criação da interface. Implemente, compile, teste e corrija os problemas até entregar um aplicativo utilizável.
