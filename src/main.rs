@@ -2,7 +2,7 @@
 
 mod platform;
 
-use eframe::egui::{self, Color32, Pos2, Sense, Stroke, Vec2};
+use eframe::egui::{self, Color32, Pos2, Sense, Stroke, Vec2, ViewportBuilder, ViewportId};
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf};
 
@@ -41,6 +41,8 @@ impl Default for CrosshairSettings {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct AppConfig {
     enabled: bool,
+    #[serde(default)]
+    overlay_enabled: bool,
     mode: CrosshairMode,
     crosshair: CrosshairSettings,
     cursor_path: Option<String>,
@@ -49,7 +51,7 @@ struct AppConfig {
 
 impl Default for AppConfig {
     fn default() -> Self {
-        Self { enabled: true, mode: CrosshairMode::WindowCenter, crosshair: CrosshairSettings::default(), cursor_path: None, cursor_scale: 1.0 }
+        Self { enabled: true, overlay_enabled: false, mode: CrosshairMode::WindowCenter, crosshair: CrosshairSettings::default(), cursor_path: None, cursor_scale: 1.0 }
     }
 }
 
@@ -130,6 +132,45 @@ impl StudioApp {
             painter.text(self.preview_cursor + Vec2::new(20.0, 18.0), egui::Align2::LEFT_TOP, format!("Cursor: {label}"), egui::FontId::proportional(11.0), Color32::from_gray(180));
         }
     }
+
+    fn overlay(&self, ctx: &egui::Context) {
+        if !self.config.overlay_enabled || !self.platform.overlay_possible { return; }
+        let viewport = ViewportBuilder::default()
+            .with_title("Crosshair Overlay")
+            .with_fullscreen(true)
+            .with_decorations(false)
+            .with_transparent(true)
+            .with_always_on_top()
+            .with_mouse_passthrough(true);
+        let settings = self.config.crosshair.clone();
+        let enabled = self.config.enabled;
+        ctx.show_viewport_deferred(ViewportId::from_hash_of("crosshair-overlay"), viewport, move |ctx, _class| {
+            egui::CentralPanel::default().frame(egui::Frame::default()).show(ctx, |ui| {
+                if !enabled { return; }
+                let center = ui.max_rect().center();
+                let color = Color32::from_rgba_unmultiplied(settings.color[0], settings.color[1], settings.color[2], (settings.color[3] as f32 * settings.opacity) as u8);
+                let stroke = Stroke::new(settings.thickness, color);
+                let outline = Stroke::new(settings.thickness + 3.0, Color32::from_black_alpha(150));
+                let gap = settings.gap;
+                let len = settings.length;
+                let lines = [
+                    (Pos2::new(center.x - gap - len, center.y), Pos2::new(center.x - gap, center.y)),
+                    (Pos2::new(center.x + gap, center.y), Pos2::new(center.x + gap + len, center.y)),
+                    (Pos2::new(center.x, center.y - gap - len), Pos2::new(center.x, center.y - gap)),
+                    (Pos2::new(center.x, center.y + gap), Pos2::new(center.x, center.y + gap + len)),
+                ];
+                for (a, b) in lines {
+                    if settings.outline { ui.painter().line_segment([a, b], outline); }
+                    ui.painter().line_segment([a, b], stroke);
+                }
+                if settings.dot {
+                    if settings.outline { ui.painter().circle_filled(center, settings.thickness + 2.0, Color32::from_black_alpha(150)); }
+                    ui.painter().circle_filled(center, settings.thickness, color);
+                }
+            });
+            ctx.request_repaint();
+        });
+    }
 }
 
 impl eframe::App for StudioApp {
@@ -141,6 +182,10 @@ impl eframe::App for StudioApp {
                 ui.separator();
                 ui.label(egui::RichText::new("MVP • Arch Linux / KDE").small().color(Color32::from_rgb(120, 160, 190)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui.button(if self.config.overlay_enabled { "■ Overlay ativo" } else { "□ Overlay Roblox" }).clicked() {
+                        self.config.overlay_enabled = !self.config.overlay_enabled;
+                        self.message = if self.config.overlay_enabled { "Overlay transparente ativado".into() } else { "Overlay desativado".into() };
+                    }
                     if ui.button(if self.config.enabled { "● Mira ativa" } else { "○ Mira desligada" }).clicked() { self.config.enabled = !self.config.enabled; }
                     if ui.button("Salvar").clicked() { self.save(); }
                 });
@@ -184,9 +229,10 @@ impl eframe::App for StudioApp {
             ui.add_space(5.0);
             ui.label(egui::RichText::new(&self.message).small().color(Color32::from_rgb(130, 170, 145)));
             ui.add_space(8.0);
-            ui.label(egui::RichText::new("Nota: hotkeys globais e overlay externo dependem das APIs do compositor. Esta primeira versão valida o editor e o preview.").small().color(Color32::from_gray(130)));
+            ui.label(egui::RichText::new("Overlay Roblox: janela transparente, sempre no topo e click-through. No Wayland, o compositor pode bloquear esse comportamento.").small().color(Color32::from_gray(130)));
         });
         egui::CentralPanel::default().show(ctx, |ui| { self.preview(ui); });
+        self.overlay(ctx);
     }
 }
 
