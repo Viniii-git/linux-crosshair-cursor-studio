@@ -1,0 +1,14 @@
+[Desktop Entry]
+
+Name=Linux Crosshair & Cursor Studio
+
+Comment=Configure a crosshair overlay and cursor settings
+
+Exec=linux-crosshair-cursor-studio
+
+Terminal=false
+
+Type=Application
+
+Categories=Utility;Game;
+
